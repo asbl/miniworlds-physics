@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+  <title>miniworlds_physics in Pyodide</title>
+</head>
+
+<body>
+  <h1>miniworlds_physics in Pyodide</h1>
+  <p>Physik-Simulation (pymunk als WebAssembly) läuft im Canvas unten.</p>
+  <canvas id="canvas" width="400" height="300" style="border: 1px solid black;"></canvas>
+  <pre id="status">Lade Pyodide...</pre>
+
+  <script type="module">
+    const status = document.getElementById("status");
+    const params = new URLSearchParams(window.location.search);
+    // Ab pymunk 7.3.0 veröffentlicht pymunk Wasm-Wheels direkt auf PyPI
+    // (pyemscripten_2026_0, PEP 783); Pyodide 314 installiert sie per Name.
+    // ?pymunk-spec= erlaubt eine abweichende Anforderung.
+    const pymunkSpec = params.get("pymunk-spec") || "pymunk==7.4.0";
+    const miniworldsWheel = new URL(
+      params.get("miniworlds-wheel") || "./miniworlds-4-py3-none-any.whl",
+      window.location.href
+    ).href;
+    const physicsWheel = new URL(
+      params.get("physics-wheel") || "./miniworlds_physics-4-py3-none-any.whl",
+      window.location.href
+    ).href;
+
+    async function main() {
+      try {
+        let pyodide = await loadPyodide();
+        window.pyodideExample = pyodide;
+        status.textContent = "Installiere Pakete...";
+        await pyodide.loadPackage(["micropip", "numpy", "pygame-ce", "cffi"]);
+        await pyodide.runPythonAsync(`
+          import micropip
+          await micropip.install(${JSON.stringify(miniworldsWheel)})
+        `);
+        await pyodide.runPythonAsync(`
+          import micropip
+          await micropip.install(${JSON.stringify(pymunkSpec)})
+          await micropip.install([${JSON.stringify(physicsWheel)}], deps=False)
+        `);
+        status.textContent = "Pakete installiert, starte Physik-Welt...";
+
+        pyodide.canvas.setCanvas2D(document.getElementById("canvas"));
+
+        const content = await (await fetch("./physics_main.py")).text();
+        pyodide.FS.writeFile("/physics_main.py", content);
+        await pyodide.runPythonAsync(`
+          with open("/physics_main.py", "r") as file:
+              code = file.read()
+          exec(code)
+        `);
+        status.textContent = "Physik-Welt läuft.";
+      } catch (error) {
+        window.physicsExampleError = error?.stack || String(error);
+        status.textContent = "Fehler: " + (error?.stack || error);
+      }
+    }
+
+    main();
+  </script>
+</body>
+
+</html>
