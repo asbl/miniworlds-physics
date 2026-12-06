@@ -134,8 +134,8 @@ class ActorPhysics:
             .. raw:: html
 
                 <video loop autoplay muted width=400>
-                <source src="../_static/jointsremove1.webm" type="video/webm">
-                <source src="../_static/jointsremove1.mp4" type="video/mp4">
+                <source src="../../_static/jointsremove1.webm" type="video/webm">
+                <source src="../../_static/jointsremove1.mp4" type="video/mp4">
                 Your browser does not support the video tag.
                 </video>
         """
@@ -387,8 +387,8 @@ class ActorPhysics:
             .. raw:: html
 
                 <video loop autoplay muted width=400>
-                <source src="../_static/shape_types.webm" type="video/webm">
-                <source src="../_static/shape_types.mp4" type="video/mp4">
+                <source src="../../_static/shape_types.webm" type="video/webm">
+                <source src="../../_static/shape_types.mp4" type="video/mp4">
                 Your browser does not support the video tag.
                 </video>
         """
